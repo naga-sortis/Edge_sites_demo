@@ -1,0 +1,68 @@
+# The vision app on the edge site.
+# DEMO STEP "model update": change the three lines marked MODEL VERSION,
+# commit and push. Argo CD rolls the new version out within a few minutes.
+#   v1: MODEL yolox_nano, CLASSES person
+#   v2: MODEL yolox_tiny, CLASSES person,cell phone
+#   v3: MODEL yolox_broken (deliberately broken, for the rollback step in milestone 3)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vision
+  labels: { app: vision }
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate          # one camera, so the old pod must release it first
+  selector:
+    matchLabels: { app: vision }
+  template:
+    metadata:
+      labels: { app: vision }
+      annotations:
+        # Lets the Grafana collector find and scrape the app's metrics.
+        k8s.grafana.com/scrape: "true"
+        k8s.grafana.com/metrics.portNumber: "8080"
+        k8s.grafana.com/job: "edge-vision"
+    spec:
+      containers:
+        - name: vision
+          image: ghcr.io/naga-sortis/edge-vision:main
+          imagePullPolicy: Always
+          env:
+            - { name: APP_VERSION, value: "v1" }          # MODEL VERSION
+            - { name: MODEL, value: "yolox_nano" }        # MODEL VERSION
+            - { name: CLASSES, value: "person" }          # MODEL VERSION
+            - { name: VIDEO_SOURCE, value: "/dev/video0" }
+            - { name: ZONE, value: "0.5,0.15,0.95,0.95" } # right half of the picture
+            - { name: CPU_THREADS, value: "2" }
+          ports: [{ name: http, containerPort: 8080 }]
+          securityContext:
+            privileged: true   # needed to read the laptop webcam
+          volumeMounts:
+            - { name: webcam, mountPath: /dev/video0 }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
+          resources:
+            requests: { cpu: 500m, memory: 256Mi }
+            limits: { cpu: "2", memory: 1Gi }
+      volumes:
+        - name: webcam
+          hostPath: { path: /dev/video0, type: CharDevice }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vision
+  labels: { app: vision }
+spec:
+  type: NodePort
+  selector: { app: vision }
+  ports:
+    - { name: http, port: 80, targetPort: http, nodePort: 30090 }

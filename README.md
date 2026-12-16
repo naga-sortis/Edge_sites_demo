@@ -17,8 +17,8 @@ central dashboard. The same repository later deploys to the physical edge box.
 
 ## Milestones
 
-1. **Platform and GitOps loop** (this commit): K3s, Argo CD, Grafana Cloud monitoring, `hello-edge`.
-2. Vision app on CPU: webcam, detection model, zone rule, alert.
+1. **Platform and GitOps loop** (done): K3s, Argo CD, Grafana Cloud monitoring, `hello-edge`.
+2. **Vision app on CPU** (this commit): webcam, detection model, zone rule, events, metrics.
 3. Model v1, v2 and a broken v3, with automatic rollback (Argo Rollouts) and the CI pipeline.
 4. Private document assistant on CPU.
 5. Fleet dashboard and the step-by-step demo script.
@@ -43,6 +43,25 @@ The script prints the Argo CD password and the addresses to open.
 2. In `apps/hello-edge/hello-edge.yaml`, change `v1` to `v2` in both places, commit and push.
 3. Within about 3 minutes Argo CD syncs and the page shows **v2**.
    To skip the wait, press **Refresh** on the `hello-edge` app in Argo CD.
+
+## Vision app
+
+Open http://localhost:30090 on the laptop: live webcam, detection boxes, the watched
+zone (right half of the picture) and recent events. A red banner shows while a watched
+object is in the zone.
+
+| Version | Model | Watches |
+| --- | --- | --- |
+| v1 | YOLOX-nano (fast) | people |
+| v2 | YOLOX-tiny (more accurate) | people and mobile phones |
+| v3 | deliberately broken | for the rollback step (milestone 3) |
+
+To change version, edit the three lines marked `MODEL VERSION` in
+`apps/vision/k8s/vision.yaml`, commit and push.
+
+The image is built by GitHub Actions (`.github/workflows/build-vision.yml`) and published
+to `ghcr.io/naga-sortis/edge-vision`. Models are inside the image, so the site keeps
+working without internet once the image is pulled.
 
 ## Security
 

@@ -1,0 +1,4 @@
+onnxruntime==1.29.0
+opencv-python-headless==5.0.0.93
+numpy==2.5.3
+prometheus-client==0.27.0
