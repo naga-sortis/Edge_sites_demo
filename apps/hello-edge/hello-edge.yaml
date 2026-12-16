@@ -20,7 +20,7 @@ data:
     <body><main>
       <h1>Sortis edge site</h1>
       <p>Deployed from Git by Argo CD</p>
-      <p>Version: <span class="v">v1</span></p>
+      <p>Version: <span class="v">v2</span></p>
     </main></body>
     </html>
 ---
@@ -39,7 +39,7 @@ spec:
       annotations:
         # Bump this together with the version so the pod restarts at once
         # instead of waiting for the ConfigMap to refresh.
-        sortis.io/page-version: "v1"
+        sortis.io/page-version: "v2"
     spec:
       containers:
         - name: web
