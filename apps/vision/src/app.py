@@ -214,23 +214,24 @@ h1{font-size:22px;margin:0}.v{color:#3DD6C3;font-weight:600}.muted{color:#9FB3BC
 main{display:grid;grid-template-columns:1fr 320px;gap:24px;padding:24px}
 img{width:100%;border-radius:12px;background:#132633}
 .card{background:#132633;border:1px solid #27475A;border-radius:12px;padding:16px;margin-bottom:16px}
-#alert{display:none;background:#E5484D;color:#fff;font-weight:600;padding:12px 16px;border-radius:12px;margin-bottom:16px}
+#zoneAlert{display:none;background:#E5484D;color:#fff;font-weight:600;padding:12px 16px;border-radius:12px;margin-bottom:16px}
 li{margin:4px 0}
 </style></head><body>
 <header><h1>Sortis edge site: vision</h1><span>Version <span class="v" id="ver"></span></span>
 <span class="muted" id="model"></span><span class="muted" id="fps"></span></header>
 <main><div><img src="/stream" alt="Live camera with detections"></div>
-<div><div id="alert">Object in the zone</div>
+<div><div id="zoneAlert">Object in the zone</div>
 <div class="card"><b>Watching</b><ul id="objs"></ul></div>
 <div class="card"><b>Recent events</b><ul id="events"></ul></div>
-<div class="card muted" id="err"></div></div></main>
+<div class="card muted" id="note"></div></div></main>
 <script>
 async function tick(){try{const s=await (await fetch('/status')).json();
-ver.textContent=s.version;model.textContent='Model '+s.model;fps.textContent=s.fps.toFixed(1)+' fps on CPU';
-alert.style.display=s.in_zone?'block':'none';
-objs.innerHTML=Object.entries(s.objects).map(([k,v])=>'<li>'+k+': '+v+'</li>').join('');
-events.innerHTML=s.events.map(e=>'<li>'+e.time+' '+e.objects.join(', ')+'</li>').join('')||'<li class="muted">None yet</li>';
-err.textContent=s.error||'Video stays on this site. Only events and metrics are sent.';}catch(e){}}
+const $=id=>document.getElementById(id);
+$('ver').textContent=s.version;$('model').textContent='Model '+s.model;$('fps').textContent=s.fps.toFixed(1)+' fps on CPU';
+$('zoneAlert').style.display=s.in_zone?'block':'none';
+$('objs').innerHTML=Object.entries(s.objects).map(([k,v])=>'<li>'+k+': '+v+'</li>').join('');
+$('events').innerHTML=s.events.map(e=>'<li>'+e.time+' '+e.objects.join(', ')+'</li>').join('')||'<li class="muted">None yet</li>';
+$('note').textContent=s.error||'Video stays on this site. Only events and metrics are sent.';}catch(e){console.error(e)}}
 setInterval(tick,1000);tick();
 </script></body></html>"""
 
