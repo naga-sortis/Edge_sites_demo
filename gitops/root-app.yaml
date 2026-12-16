@@ -1,0 +1,20 @@
+# The one manifest applied by hand. Argo CD then manages everything listed in
+# gitops/apps/ ("app of apps"): to add or change an app, change Git.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: edge-site-root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/naga-sortis/Edge_sites_demo.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

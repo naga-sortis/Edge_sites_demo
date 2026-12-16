@@ -1,0 +1,26 @@
+# Grafana Cloud k8s-monitoring, trimmed for a laptop-sized edge site.
+# Based on the command Grafana Cloud generated, with the heavy parts removed:
+# no xlarge sizing, no autoscaling (needs extra controllers), and no Beyla,
+# Kepler, OpenCost or SDK injection. Secrets are passed by bootstrap.sh, not here.
+
+collectorCommon:
+  alloy:
+    remoteConfig:
+      enabled: true
+      auth:
+        type: basic
+
+collectors:
+  alloy-daemonset:
+    presets: [small, root, host-network, host-storage, host-cgroup, clustered, service-discovery, filesystem-log-reader, daemonset]
+  alloy-deployment:
+    presets: [small, clustered, deployment, otel-receiver]
+    extraService:
+      enabled: true
+      name: otel-receiver
+
+telemetryServices:
+  node-exporter:
+    deploy: true
+  kube-state-metrics:
+    deploy: true

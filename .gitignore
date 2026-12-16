@@ -1,0 +1,11 @@
+# Real secrets never go to Git
+bootstrap/secrets.env
+*.env
+!bootstrap/secrets.example.env
+
+# Local model files and caches
+models/
+*.onnx
+*.gguf
+__pycache__/
+.venv/
