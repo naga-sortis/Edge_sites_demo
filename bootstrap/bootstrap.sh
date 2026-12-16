@@ -21,6 +21,7 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
 [[ $EUID -eq 0 ]] || die "run with sudo: sudo bash bootstrap/bootstrap.sh"
 [[ -f "$SECRETS" ]] || die "missing $SECRETS (copy secrets.example.env and fill it in)"
+chmod 600 "$SECRETS"   # only root can read the tokens
 # shellcheck disable=SC1090
 source "$SECRETS"
 : "${SITE_NAME:?set SITE_NAME in secrets.env}"
